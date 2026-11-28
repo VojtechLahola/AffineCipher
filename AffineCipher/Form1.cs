@@ -14,22 +14,15 @@ namespace AffineCipher
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            // sensible defaults
-            numA.Value = 1;
-            numB.Value = 0;
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
+            numA.Value = 7;
+            numB.Value = 8;
         }
 
         private void btnEncrypt_Click(object sender, EventArgs e)
         {
-            int a = (int)numA.Value;
-            int b = (int)numB.Value;
-            cipher.GetInput(txtInput.Text ?? string.Empty, a, b);
             try
             {
+                cipher.GetInput(txtInput.Text, (int)numA.Value, (int)numB.Value);
                 cipher.Encrypt();
                 txtOutput.Text = cipher.ciphertext;
             }
@@ -41,13 +34,11 @@ namespace AffineCipher
 
         private void btnDecrypt_Click(object sender, EventArgs e)
         {
-            int a = (int)numA.Value;
-            int b = (int)numB.Value;
-            cipher.a = a;
-            cipher.b = b;
-            cipher.ciphertext = txtInput.Text ?? string.Empty;
             try
             {
+                cipher.a = (int)numA.Value;
+                cipher.b = (int)numB.Value;
+                cipher.ciphertext = txtInput.Text;
                 cipher.Decrypt();
                 txtOutput.Text = cipher.deciphered;
             }
@@ -61,6 +52,7 @@ namespace AffineCipher
         {
             txtInput.Clear();
             txtOutput.Clear();
+            txtInput.Focus();
         }
 
         private void btnCopy_Click(object sender, EventArgs e)
