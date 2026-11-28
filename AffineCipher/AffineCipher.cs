@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -6,6 +7,51 @@ namespace AffineCipher
 {
     public class AffineCipher
     {
+        private static readonly Dictionary<char, string> SymbolMap = new()
+        {
+            ['0'] = "XZEROX",
+            ['1'] = "XONEX",
+            ['2'] = "XTWOX",
+            ['3'] = "XTHREEX",
+            ['4'] = "XFOURX",
+            ['5'] = "XFIVEX",
+            ['6'] = "XSIX",
+            ['7'] = "XSEVENX",
+            ['8'] = "XEIGHTX",
+            ['9'] = "XNINEX",
+            ['.'] = "XPERIODX",
+            [','] = "XCOMMAX",
+            ['?'] = "XQUESTIONX",
+            ['!'] = "XEXCLAMATIONX",
+            [':'] = "XCOLONX",
+            [';'] = "XSEMICOLONX",
+            ['-'] = "XHYPHENX",
+            ['('] = "XOPENPARENX",
+            [')'] = "XCLOSEPARENX",
+            ['\''] = "XAPOSTROPHEX",
+            ['"'] = "XQUOTEX",
+            ['_'] = "XUNDERSCOREX",
+            ['+'] = "XPLUSX",
+            ['='] = "XEQUALSX",
+            ['/'] = "XSLASHX",
+            ['\\'] = "XBACKSLASHX",
+            ['*'] = "XASTERISKX",
+            ['%'] = "XPERCENTX",
+            ['&'] = "XAMPERSANDX",
+            ['@'] = "XATX",
+            ['#'] = "XHASHX",
+            ['$'] = "XDOLLARX",
+            ['['] = "XOPENBRACKETX",
+            [']'] = "XCLOSEBRACKETX",
+            ['{'] = "XOPENBRACEX",
+            ['}'] = "XCLOSEBRACEX",
+            ['<'] = "XLESSTHANX",
+            ['>'] = "XGREATERTHANX",
+            ['|'] = "XPIPEX",
+            ['^'] = "XCARETX",
+            ['~'] = "XTILDEX"
+        };
+
         public int a = 0, b = 0;
         public string prompt = "";
         public string ciphertext = "";
@@ -85,11 +131,15 @@ namespace AffineCipher
                 {
                     cleanText += "QXWOGXQ";
                 }
+                else if (SymbolMap.TryGetValue(prompt[i], out string? symbolToken))
+                {
+                    cleanText += symbolToken;
+                }
                 else
                 {
 
                     char ch = RemoveDiacritics(prompt[i]);
-                    if ((ch >= 'A' && ch <= 'Z'))
+                    if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9'))
                     {
                         cleanText += ch;
                     }
@@ -188,7 +238,18 @@ namespace AffineCipher
 
             }
 
-            deciphered = result.Replace("QXWOGXQ", " ");
+            deciphered = RestoreTokens(result);
+        }
+
+        private string RestoreTokens(string text)
+        {
+            string restored = text.Replace("QXWOGXQ", " ");
+            foreach (KeyValuePair<char, string> symbol in SymbolMap)
+            {
+                restored = restored.Replace(symbol.Value, symbol.Key.ToString());
+            }
+
+            return restored;
         }
         #endregion
     }
