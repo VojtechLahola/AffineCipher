@@ -52,6 +52,8 @@ namespace AffineCipher
             ['~'] = "XTILDEX"
         };
 
+
+
         public int a = 0, b = 0;
         public string prompt = "";
         public string ciphertext = "";
@@ -59,8 +61,13 @@ namespace AffineCipher
         public string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         public string deciphered = "";
 
+
+
+
         public void GetInput(string prompt, int a, int b)
         {
+
+
             this.prompt = prompt;
             this.a = a;
             this.b = b;
@@ -80,7 +87,9 @@ namespace AffineCipher
 
         public int GCD(int a, int m)
         {
+
             a = ((a % m) + m) % m;
+
             for (int x = 1; x < m; x++)
             {
                 if ((a * x) % m == 1)
@@ -88,11 +97,12 @@ namespace AffineCipher
                     return x;
                 }
             }
-            throw new ArgumentException("no modular inverse exists .");
+            throw new ArgumentException("no modular inverse exists");
         }
 
         private char RemoveDiacritics(char c)
         {
+
 
             string s = c.ToString().Normalize(NormalizationForm.FormD);
             for (int i = 0; i < s.Length; i++)
@@ -113,11 +123,11 @@ namespace AffineCipher
 
             if (a < 0 || a >= 26)
             {
-                throw new ArgumentException("value of a must be between 0 and 25");
+                throw new ArgumentException("must be between 0 and  25");
             }
             if (FindGcd(a, 26) != 1 || FindGcd(a, 10) != 1)
             {
-                throw new ArgumentException("value  must be relatively prime to both 26 and 10 (for example 1, 3, 7, 9, 11...)");
+                throw new ArgumentException("must be prime to 26 and 10");
             }
             if (string.IsNullOrWhiteSpace(prompt))
             {
@@ -125,6 +135,7 @@ namespace AffineCipher
             }
 
             string cleanText = "";
+
             for (int i = 0; i < prompt.Length; i++)
             {
                 if (char.IsWhiteSpace(prompt[i]))
@@ -138,6 +149,8 @@ namespace AffineCipher
                 else
                 {
 
+
+
                     char ch = RemoveDiacritics(prompt[i]);
                     if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9'))
                     {
@@ -147,6 +160,9 @@ namespace AffineCipher
             }
 
             string encrypted = "";
+
+
+
 
             for (int i = 0; i < cleanText.Length; i++)
             {
@@ -168,8 +184,11 @@ namespace AffineCipher
                 }
             }
 
+
+
             string grouped = "";
             int count = 0;
+
             for (int i = 0; i < encrypted.Length; i++)
             {
                 if (count == 5)
@@ -182,26 +201,27 @@ namespace AffineCipher
             }
 
             ciphertext = grouped;
+
         }
 
         public void Decrypt()
         {
             if (a < 0 || a >= 26)
             {
-                throw new ArgumentException("value of a must be between 0 and 25.");
+                throw new ArgumentException("must be between 0 and 25");
             }
 
 
             if (FindGcd(a, 26) != 1 || FindGcd(a, 10) != 1)
             {
-                throw new ArgumentException("value  must be relatively prime to both 26 and 10 (for example 1, 3, 7, 9, 11...)");
+                throw new ArgumentException("must be prime to 26 and 10");
             }
 
 
 
             if (string.IsNullOrWhiteSpace(ciphertext))
             {
-                throw new ArgumentException("text cannot be empty");
+                throw new ArgumentException("text cnt be empty");
             }
 
             string result = "";
