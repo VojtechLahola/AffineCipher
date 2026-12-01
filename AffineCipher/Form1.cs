@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 
 namespace AffineCipher
 {
     public partial class Form1 : Form
     {
-        private AffineCipher cipher = new AffineCipher();
+        private readonly AffineCipher cipher = new AffineCipher();
 
         public Form1()
         {
@@ -16,17 +16,23 @@ namespace AffineCipher
         {
             numA.Value = 7;
             numB.Value = 8;
+            txtAlphabet.Text = AffineCipher.Alphabet;
+            ShowCipherAlphabet();
         }
 
         private void btnEncrypt_Click(object sender, EventArgs e)
         {
+            ClearResults();
+
             try
             {
-                cipher.GetInput(txtInput.Text, (int)numA.Value, (int)numB.Value);
-                cipher.Encrypt();
-                txtOutput.Text = cipher.ciphertext;
+                string encrypted = cipher.Encrypt(txtPlainInput.Text, (int)numA.Value, (int)numB.Value);
+
+                txtFiltered.Text = cipher.FilterText(txtPlainInput.Text);
+                lblOutput.Text = "Result - encrypted text";
+                txtOutput.Text = encrypted;
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "Encrypt error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -34,15 +40,16 @@ namespace AffineCipher
 
         private void btnDecrypt_Click(object sender, EventArgs e)
         {
+            ClearResults();
+
             try
             {
-                cipher.a = (int)numA.Value;
-                cipher.b = (int)numB.Value;
-                cipher.ciphertext = txtInput.Text;
-                cipher.Decrypt();
-                txtOutput.Text = cipher.deciphered;
+                string decrypted = cipher.Decrypt(txtCipherInput.Text, (int)numA.Value, (int)numB.Value);
+
+                lblOutput.Text = "Result - decrypted text";
+                txtOutput.Text = decrypted;
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "Decrypt error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -50,9 +57,10 @@ namespace AffineCipher
 
         private void btnClear_Click(object sender, EventArgs e)
         {
-            txtInput.Clear();
-            txtOutput.Clear();
-            txtInput.Focus();
+            txtPlainInput.Clear();
+            txtCipherInput.Clear();
+            ClearResults();
+            txtPlainInput.Focus();
         }
 
         private void btnCopy_Click(object sender, EventArgs e)
@@ -63,8 +71,36 @@ namespace AffineCipher
                 {
                     Clipboard.SetText(txtOutput.Text);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Copy error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
+        }
+
+        private void Key_ValueChanged(object sender, EventArgs e)
+        {
+            ClearResults();
+            ShowCipherAlphabet();
+        }
+
+        private void ShowCipherAlphabet()
+        {
+            try
+            {
+                txtCipherAlphabet.Text = cipher.GetCipherAlphabet((int)numA.Value, (int)numB.Value);
+            }
+            catch (ArgumentException)
+            {
+                txtCipherAlphabet.Text = "Invalid key a (allowed: " + AffineCipher.ValidKeysA + ")";
+            }
+        }
+
+        private void ClearResults()
+        {
+            lblOutput.Text = "Result";
+            txtOutput.Clear();
+            txtFiltered.Clear();
         }
     }
 }
